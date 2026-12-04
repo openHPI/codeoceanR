@@ -2,29 +2,23 @@
 % Please edit documentation in R/rt_full_file.R
 \name{rt_full_file}
 \alias{rt_full_file}
-\title{Get full file locally}
+\title{Deprecated: get full file locally}
 \usage{
-rt_full_file(..., size = 10000, enfolder = FALSE)
+rt_full_file(...)
 }
 \arguments{
-\item{\dots}{File name(s)}
-
-\item{size}{\link{file.size} beyond which files are not replaced. DEFAULT: 1e4}
-
-\item{enfolder}{Internally for Berry: Should file in english task folder be replaced? DEFAULT: FALSE}
+\item{\dots}{Ignored}
 }
 \value{
-filename if replacement happened, FALSE with ff-prefixed \link{rt_warn} otherwise
+Nothing, always throws an error.
 }
 \description{
-Replace small sample version of a data file with complete one on local machine.\cr
-Scoring is relatively slow for large files on CodeOcean. Have a small version there.
-With this function, update to a large version locally for smooth graphics.
-}
-\seealso{
-\code{\link{help}}, \code{graphics::\link[graphics]{plot}}
+This function is deprecated and now always stops with an error message.
+Exercise data files now come in full size with the tasks, so replacing a small
+CodeOcean sample with a large local version is no longer needed.
+Remove the call from the script.
 }
 \author{
-Berry Boessenkool, \email{berry-b@gmx.de}, Feb 2022
+Berry Boessenkool, \email{berry-b@gmx.de}, Feb 2022, deprecated Dec 2026
 }
-\keyword{file}
+\keyword{internal}
