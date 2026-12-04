@@ -6,7 +6,7 @@
 #' @importFrom berryFunctions normalizePathCP checkFile newFilename
 #' @importFrom tools file_path_sans_ext
 #' @importFrom utils unzip
-#' @importFrom rstudioapi selectDirectory
+#' @importFrom rstudioapi selectDirectory filesPaneNavigate isAvailable
 #' @export
 #' @seealso [exercise example](https://github.com/openHPI/codeoceanR/tree/main/inst/extdata) on github
 #'
@@ -46,6 +46,8 @@ rt_unzip <- function(zf)
   return(folder2)
   }
 exdirs <- sapply(exes, rt_unzip, USE.NAMES=FALSE)
+# Refresh Files pane: unzipping can leave a stale duplicate entry there
+if(rstudioapi::isAvailable()) rstudioapi::filesPaneNavigate(path)
 msg1 <- if(de) "Erledigt!\n\u00D6ffne manuell Dateien unter " else "Done!\nManually open files at "
 msg2 <- if(de) paste0("\nFalls noch nicht geschehen, schlie\u00dfe bitte alle ",
 											"Browser Tabs mit den CodeOcean Aufgaben.\n",

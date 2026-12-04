@@ -49,6 +49,7 @@ importFrom(rjson,toJSON)
 importFrom(rstudioapi,
   documentPath,
   documentSave,
+  filesPaneNavigate,
   isAvailable,
   readRStudioPreference,
   selectDirectory
