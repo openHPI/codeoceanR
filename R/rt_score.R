@@ -38,7 +38,9 @@ if(is.null(docpath) || length(docpath)!=1 || is.na(docpath) || !nzchar(docpath))
                    "Save it into the exercise folder (CTRL+S) and run rt_score() again."),
        call.=FALSE)
 dir <- dirname(docpath)
+script <- docpath
 }
+if(!exists("script", inherits=FALSE)) script <- NULL
 if(is.null(dir)) dir <- "." # old default, for VScode
 # Check directory and file
 dir <- berryFunctions::normalizePathCP(dir)
@@ -49,11 +51,13 @@ if(!file.exists(cofile) && length(dir(dir, pattern=".*tests\\.R"))>0 )
 	{
 	return(rt_local_score())
   }
+# Error early (before the unsaved-files check) if not an exercise folder:
+rt_read_cofile(cofile, script=basename(script), checkonly=TRUE)
 # Warn if files are changed but not saved:
 if(is_rs) rt_check_for_unsaved_files(dirname(dir), warnonly=TRUE)
 
 # get CO token + url + file IDs/names:
-co <- rt_read_cofile(cofile)
+co <- rt_read_cofile(cofile, script=script)
 co_token <- co$token
 co_url   <- co$url
 co_files <- co$files

@@ -4,10 +4,14 @@
 \alias{rt_read_cofile}
 \title{Read .co file}
 \usage{
-rt_read_cofile(cofile)
+rt_read_cofile(cofile, script = NULL, checkonly = FALSE)
 }
 \arguments{
 \item{cofile}{Path of .co file, may be relative.}
+
+\item{script}{Path of the calling script, for the error message. DEFAULT: NULL}
+
+\item{checkonly}{Logical: only check that the file exists? DEFAULT: FALSE}
 }
 \value{
 List with elements 'token', 'url', 'files'
