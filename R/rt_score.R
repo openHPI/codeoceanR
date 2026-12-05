@@ -29,7 +29,15 @@ if(inherits(is_rs,"try-error")) is_rs <- FALSE
 # Get dir of current document:
 if(is.null(dir) & is_rs){
 rstudioapi::documentSave()
-dir <- dirname(rstudioapi::documentPath())
+# documentPath() itself errors for untitled documents (Encoding<- on NULL)
+docpath <- tryCatch(rstudioapi::documentPath(), error=function(e) NULL)
+if(is.null(docpath) || length(docpath)!=1 || is.na(docpath) || !nzchar(docpath))
+  stop(if(de) paste0("rt_score() kann nicht ausgef\u00fchrt werden, da das aktive Skript noch nicht gespeichert ist.\n",
+                     "Speichere die Datei in den Aufgabenordner (STRG+S) und starte rt_score() erneut.")
+       else paste0("rt_score() cannot run because the active script is unsaved (untitled).\n",
+                   "Save it into the exercise folder (CTRL+S) and run rt_score() again."),
+       call.=FALSE)
+dir <- dirname(docpath)
 }
 if(is.null(dir)) dir <- "." # old default, for VScode
 # Check directory and file
