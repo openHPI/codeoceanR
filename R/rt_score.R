@@ -27,7 +27,7 @@ de <- rt_default_language=="de"
 is_rs <- try(rstudioapi::isAvailable(), silent=TRUE)
 if(inherits(is_rs,"try-error")) is_rs <- FALSE
 # Get dir of current document:
-if(is.null(dir) & is_rs){
+if(is.null(dir) && is_rs){
 rstudioapi::documentSave()
 # documentPath() itself errors for untitled documents (Encoding<- on NULL)
 docpath <- tryCatch(rstudioapi::documentPath(), error=function(e) NULL)
@@ -47,17 +47,19 @@ dir <- berryFunctions::normalizePathCP(dir)
 berryFunctions::checkFile(dir)
 cofile <- paste0(dir, "/.co")
 # run rt_local_score in exercise development folder with *tests.R:
-if(!file.exists(cofile) && length(dir(dir, pattern=".*tests\\.R"))>0 )
-	{
-	return(rt_local_score())
+if(!file.exists(cofile) && length(dir(dir, pattern="tests\\.R$"))>0 )
+  {
+  tfile <- if(is.null(script)) dir(dir, pattern="tests\\.R$", full.names=TRUE)[1] else script
+  return(rt_local_score(tfile))
   }
+script_name <- if(is.null(script)) NULL else basename(script)
 # Error early (before the unsaved-files check) if not an exercise folder:
-rt_read_cofile(cofile, script=basename(script), checkonly=TRUE)
+rt_read_cofile(cofile, script=script_name, checkonly=TRUE)
 # Warn if files are changed but not saved:
 if(is_rs) rt_check_for_unsaved_files(dirname(dir), warnonly=TRUE)
 
 # get CO token + url + file IDs/names:
-co <- rt_read_cofile(cofile, script=script)
+co <- rt_read_cofile(cofile, script=script_name)
 co_token <- co$token
 co_url   <- co$url
 co_files <- co$files
@@ -102,12 +104,15 @@ Further info / alternative approaches:
   https://answers.microsoft.com/en-us/windows/forum/all/how-to-enable-tls-13-in-windows-10/f9ab4993-4758-4de3-a7f9-54a47b61cc77
 ")
 if(grepl("Timeout was reached", erm) || grepl("Forbidden", erm)) # forbidden reported in the forum
-	if(de)
-	warning("Bist du \u00fcber ein VPN online? Versuche es nochmal ohne Proxy. Alternativ hilft vielleicht Folgendes:\n",
-	'httr::set_config(httr::use_proxy(url="your.proxy.ip", port="port", username="user",password="pw"))', call.=FALSE)
+  {
+  proxyhelp <- 'httr::set_config(httr::use_proxy(url="your.proxy.ip", port="port", username="user",password="pw"))'
+  if(de)
+    warning("Bist du \u00fcber ein VPN online? Versuche es nochmal ohne Proxy. Alternativ hilft vielleicht Folgendes:\n",
+            proxyhelp, call.=FALSE)
   else
-	warning("You might be connected through a VPN. Try again without a proxy. Alternatively, the following might help:\n",
-	'httr::set_config(httr::use_proxy(url="your.proxy.ip", port="port", username="user",password="pw"))', call.=FALSE)
+    warning("You might be connected through a VPN. Try again without a proxy. Alternatively, the following might help:\n",
+            proxyhelp, call.=FALSE)
+  }
 # stop for failures:
 if(inherits(r, "try-error")) return(warning("httr::POST failed with: ", erm))
 
@@ -172,7 +177,7 @@ else
 mout <- paste0(mout, ", Score: ", round(out$score*100), "%")
 if(out$status=="timeout")
   mout <- paste0(if(de) "Das Testen deines Codes hat zulange gedauert (" else
-  "Testing your code took too long (", round(out$container_execution_time,1), " sec)", mout)
+  "Testing your code took too long (", round(out$container_execution_time,1), " sec).\n", mout)
 if(out$status=="container_depleted")
   mout <- paste0(mout, "\nCodeOcean has an issue (container_depleted), please report to Berry.")
 if(out$status=="failed")
@@ -180,14 +185,14 @@ if(out$status=="failed")
 	out2 <- out
 	out2$stdout <- NULL
 	out2$error_messages <- NULL
-	print(str(out2))
+	utils::str(out2)
 	mout <- paste0(if(de) "Beim Testen deines Codes trat ein Problem auf:\n" else "A problem occurred while testing:\n",
 	  out$stderr, if(de) "Bitte informiere Berry.\nFEHLER\n" else "Please report this to Berry.\nERROR\n", mout)
   }
 if(out$status=="out_of_memory")
 	{                              # happens e.g. with table(airquality)
 	mout <- paste0(if(de) "Dein Code verbraucht zuviel Arbeitsspeicher.\n" else "Your code uses too much memory.\n",
-								 out$status, ", ", out$stderr, mout)
+								 out$status, ", ", out$stderr, "\n", mout)
   }
 if(trimws(out$stderr)!="")
 	{

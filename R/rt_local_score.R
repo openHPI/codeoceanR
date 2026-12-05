@@ -16,11 +16,16 @@
 rt_local_score <- function(tfile=NULL)
 {
 # Obtain test file for currently selected document:
-if(is.null(tfile)) tfile <- rstudioapi::documentPath()
+if(is.null(tfile))
+  {
+  if(!isTRUE(try(rstudioapi::isAvailable(), silent=TRUE)))
+    stop("tfile must be given when not running in Rstudio.", call.=FALSE)
+  tfile <- rstudioapi::documentPath()
+  }
 if(!endsWith(tfile, "tests.R"))
   {
 	callfile <- basename(tfile)
-	tfile <- sub(".R$","_tests.R", sub("_?[0-9]*\\.R$",".R",tfile))
+	tfile <- sub("\\.R$","_tests.R", sub("_?[0-9]*\\.R$",".R",tfile))
   } else callfile <- NULL
 #tfile <- c("a1.R","a_1.R","a_03_3_lis.R","a_03_4_arr_1.R","a_03_4_arr_2.R")#, "a_03_4_arr_tests.R")
 # aufgabe1.R                                       -> aufgabe1_tests.R
@@ -37,7 +42,7 @@ berryFunctions::checkFile(tfile)
 if(!grepl("tests\\.R$", tfile)) stop("tfile must end in *tests.R, but does not. ", tfile)
 
 # Save all changes (rt_local_score is not for students anyways):
-rstudioapi::documentSaveAll()
+if(isTRUE(try(rstudioapi::isAvailable(), silent=TRUE))) rstudioapi::documentSaveAll()
 
 # Actually run tests:
 source(tfile, local=parent.frame())
