@@ -37,6 +37,7 @@ rt_has_value <- function(
 	  }
   if(is.numeric(object)) object <- round(object, digits)
   if(is.numeric(value )) value  <- round(value , digits)
+  if(isTRUE(all.equal(object,value))) return(TRUE) # now for rounded values
 
 	toString2 <- function(x) if(is.null(x)) "NULL" else toString(x)
 
@@ -51,6 +52,8 @@ rt_has_value <- function(
   # list vs vector difference should not be missed (e.g. lapply/sapply output):
   if(!is.null(o)&&!is.null(v)) if(!rt_has_class(o,class(v), paste0(name, "[",i,"]"))) return(FALSE)
   neq <- try(o!=v, silent=TRUE)
+  # Note: known issue:   Incompatible methods ("Ops.factor", "Ops.ordered") for "!="
+  # for ordered vs unordered factor, see manual test in r33_Categories_tests.R B3
   if(is.null(v)) neq <- !is.null(o)
   if(anyNA(neq) || inherits(neq,"try-error") || length(neq)==0) # for NA, lists and other incomparables
   	 neq <- !isTRUE(all.equal(o,v))
