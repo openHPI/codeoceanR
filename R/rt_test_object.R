@@ -128,6 +128,9 @@ rcname <- function(r=NULL,c=NULL,l=NULL, fun=NULL)
   {
 	# quotation marks if needed:
 	qm <- function(i) if(is.null(i)) " " else if(is.numeric(i)) i else paste0('"',i,'"')
+	# whole column of a data.frame by name: name$col
+	if(is.null(r) && is.null(l) && is.character(c) && is.data.frame(value))
+		out <- rt_elname(name, c, value) else
 	out <- paste0(name,'[',qm(r),',',qm(c), if(!is.null(l))paste0(",",qm(l)),']')
 	if(!is.null(fun)) out <- paste0(fun,"(",out,")")
 	out
@@ -147,6 +150,19 @@ if(names && !oneD && !is.array(value)) # not for matrix/array, not if names were
 if(hasval)
   if(oneD) # 1D
   {
+  if(is.list(value) && is.list(object)) # check each element fully (e.g. data.frames in lists)
+    {
+    vn <- names(value)
+    for(i in seq_along(value))
+      {
+      key <- if(!is.null(vn) && !is.na(vn[i]) && vn[i]!="") vn[i] else i
+      if(!rt_test_object(object[[i]], value[[i]], name=rt_elname(name, key, value), qmark=qmark,
+                         intnum=intnum, dim=dim, names=names, hasval=hasval, stepwise=stepwise,
+                         stepnames=stepnames, badparam=badparam, globalok=globalok))
+        return(FALSE)
+      }
+    return(TRUE)
+    }
   if(!names) {object <- unname(object) ; value <- unname(value)} # names must not cause value mismatch
   if(!rt_has_value(object,value, name=name, stepwise=stepwise, qmark=qmark)) return(FALSE)
   } else

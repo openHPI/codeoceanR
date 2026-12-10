@@ -6,6 +6,7 @@ ck <- function(v,m, expr)
 {
 m <- sub("(","\\(",sub(")","\\)",m, fixed=TRUE), fixed=TRUE)
 m <- sub("[","\\[",sub("]","\\]",m, fixed=TRUE), fixed=TRUE)
+m <- sub("$","\\$",m, fixed=TRUE)
 testm <- if(interactive()) testthat::expect_message else testthat::expect_output
 if(!v) testm(expr, m)
 x <- expr
@@ -99,28 +100,49 @@ ck(F,"'colnames(stack.x)[1]' should be 'A', not 'Air.Flow'",              rt_tes
 
 # column classes ----
 aa <- iris ; aa$Species <- as.numeric(aa$Species)
-ck(F,"'aa[ ,\"Species\"]' should .*class 'factor', not 'numeric'.",rt_test_object(aa, iris))
-ck(F,"'iris[ ,\"Species\"]' should.*lass 'numeric', not 'factor'.",rt_test_object(iris, aa))
-ck(F,"'iris[ ,\"Species\"]' should.*lass 'numeric', not 'factor'.",rt_test_object(iris, aa, intnum=FALSE))
+ck(F,"'aa$Species' should .*class 'factor', not 'numeric'.",rt_test_object(aa, iris))
+ck(F,"'iris$Species' should.*lass 'numeric', not 'factor'.",rt_test_object(iris, aa))
+ck(F,"'iris$Species' should.*lass 'numeric', not 'factor'.",rt_test_object(iris, aa, intnum=FALSE))
 
 aa <- iris ; aa$Species <- as.integer(aa$Species)
-ck(F,"'aa[ ,\"Species\"]' should have.*s 'factor', not 'integer'.",rt_test_object(aa, iris))
-ck(F,"'iris[ ,\"Species\"]' should have .*integer', not 'factor'.",  rt_test_object(iris, aa))
-ck(F,"'iris[ ,\"Species\"]' should have .*integer', not 'factor'.",rt_test_object(iris, aa, intnum=FALSE))
+ck(F,"'aa$Species' should have.*s 'factor', not 'integer'.",rt_test_object(aa, iris))
+ck(F,"'iris$Species' should have .*integer', not 'factor'.",  rt_test_object(iris, aa))
+ck(F,"'iris$Species' should have .*integer', not 'factor'.",rt_test_object(iris, aa, intnum=FALSE))
 
 aa <- BOD ; aa$Time <- as.integer(aa$Time)
 ck(T,"",                                                                  rt_test_object(aa, BOD))
-ck(F,"'aa[ ,\"Time\"]' should have c.*s 'numeric', not 'integer'.",rt_test_object(aa, BOD, intnum=FALSE))
+ck(F,"'aa$Time' should have c.*s 'numeric', not 'integer'.",rt_test_object(aa, BOD, intnum=FALSE))
 ck(T,"",                                                                  rt_test_object(BOD, aa))
-ck(F,"'BOD[ ,\"Time\"]' should hav.*ass 'integer', not 'numeric'.",rt_test_object(BOD, aa, intnum=FALSE))
+ck(F,"'BOD$Time' should hav.*ass 'integer', not 'numeric'.",rt_test_object(BOD, aa, intnum=FALSE))
 
 
 # hasval ----
 aa <- BOD; aa[2,1] <- 99 ; aa$Time <- as.integer(aa$Time)
 ck(F,"'aa[2,\"Time\"]' should be '2', not '99'",                          rt_test_object(aa, BOD))
-ck(F,"'aa[ ,\"Time\"]' should be '1, 2, 3,.*7', not '1, 99, 3, 4, 5, 7'", rt_test_object(aa, BOD, stepwise=FALSE))
+ck(F,"'aa$Time' should be '1, 2, 3,.*7', not '1, 99, 3, 4, 5, 7'",       rt_test_object(aa, BOD, stepwise=FALSE))
 ck(F,"'BOD[2,\"Time\"]' should be '99', not '2'",                         rt_test_object(BOD, aa))
-ck(F,"'BOD[ ,\"Time\"]' should be '1, 99, 3, 4, 5, 7', not '1.* 4, 5, 7'",rt_test_object(BOD, aa, stepwise=FALSE))
+ck(F,"'BOD$Time' should be '1, 99, 3, 4, 5, 7', not '1.* 4, 5, 7'",      rt_test_object(BOD, aa, stepwise=FALSE))
 ck(T,"",                                                                  rt_test_object(BOD, aa, hasval=FALSE))
 ck(T,"",                                                                  rt_test_object(BOD, aa, hasval=FALSE, stepwise=FALSE))
+
+
+# lists: elements are checked fully, labelled with $ or [[ ----
+dl <- list(women=datasets::women, s=1)
+aa <- dl ; aa$women$bmi <- 7
+ck(F,"'aa$women' should have 2 columns, not 3.",                          rt_test_object(aa, dl))
+aa <- dl ; aa$women$height[2] <- 0
+ck(F,"'aa$women[2,\"height\"]' should be '59', not '0'",                  rt_test_object(aa, dl))
+aa <- dl ; names(aa$women)[2] <- "wt"
+ck(F,"'colnames(aa$women)' should be 'height, weight', not 'height, wt'", rt_test_object(aa, dl))
+ck(T,"",                                                                  rt_test_object(dl, dl))
+
+ln <- list(a=1, `b c`=2) ; lv <- list(a=1, `b c`=3)
+ck(F,"'ln$`b c`' should be '3', not '2'.",                                rt_test_object(ln, lv))
+ck(F,"'ln$`b c`' should be '3', not '2'.",                                rt_has_value(ln, lv))
+ul <- list(1, 2) ; uv <- list(1, 3)
+ck(F,"'ul.*2]]' should be '3', not '2'.",                                 rt_test_object(ul, uv))
+nl <- list(1, list(a=1:3)) ; nv <- list(1, list(a=1:4))
+ck(F,"'nl.*a' should have length 4, not 3.",                              rt_test_object(nl, nv))
+vv <- c(1,2,3)
+ck(F,"'vv[3]' should be '4', not '3'.",                                   rt_has_value(vv, c(1,2,4)))
 

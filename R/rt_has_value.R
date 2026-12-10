@@ -49,15 +49,17 @@ rt_has_value <- function(
   {
   o <- object[[i]] # double square brackets can handle both lists and vectors,
   v <-  value[[i]] # if i is a single value as returned by seq_along
+  key <- if(is.list(object) && !is.null(names(object))) names(object)[i] else i
+  elname <- rt_elname(name, key, object)
   # list vs vector difference should not be missed (e.g. lapply/sapply output):
-  if(!is.null(o)&&!is.null(v)) if(!rt_has_class(o,class(v), paste0(name, "[",i,"]"))) return(FALSE)
+  if(!is.null(o)&&!is.null(v)) if(!rt_has_class(o,class(v), elname)) return(FALSE)
   neq <- try(o!=v, silent=TRUE)
   # Note: known issue:   Incompatible methods ("Ops.factor", "Ops.ordered") for "!="
   # for ordered vs unordered factor, see manual test in r33_Categories_tests.R B3
   if(is.null(v)) neq <- !is.null(o)
   if(anyNA(neq) || inherits(neq,"try-error") || length(neq)==0) # for NA, lists and other incomparables
   	 neq <- !isTRUE(all.equal(o,v))
-  if(any(neq)) return(rt_warn(if(qmark)"'", name, "[",i,"]",if(qmark)"'",
+  if(any(neq)) return(rt_warn(if(qmark)"'", elname, if(qmark)"'",
   				en=" should be '",de=" sollte '", toString2(v),
   				en="', not '",de="' sein, nicht '", toString2(o),"'."))
   }
