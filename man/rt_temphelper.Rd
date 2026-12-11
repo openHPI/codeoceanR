@@ -5,18 +5,24 @@
 \title{Combine all codeoceanR code into one file}
 \usage{
 rt_temphelper(
-  pkgdir = "../../Rpack/codeoceanR",
-  outfile = "R_exercises/temphelper.R",
+  pkgdir = NULL,
+  outdir = NULL,
+  outfile = "temphelper.R",
   exclude = c("py_local_score.R", "unzip_exes.R", "rt_update_package.R",
     "rt_local_score.R", "rt_temphelper.R")
 )
 }
 \arguments{
 \item{pkgdir}{Path to the local codeoceanR package source folder.
-DEFAULT: "../../Rpack/codeoceanR" (relative to the kurs folder)}
+DEFAULT: NULL, then the object \code{wd_pack}
+(defined in the kurs project .Rprofile)}
 
-\item{outfile}{Path of the file to be written.
-DEFAULT: "R_exercises/temphelper.R"}
+\item{outdir}{Folder in which the output file is written.
+DEFAULT: NULL, then \code{wd_kurs}/R_exercises
+(\code{wd_kurs} is defined in the kurs project .Rprofile)}
+
+\item{outfile}{Name of the file to be written in \code{outdir}.
+DEFAULT: "temphelper.R"}
 
 \item{exclude}{Source file names (in \verb{pkgdir/R/}) that are not included.
 DEFAULT: files for local scoring and package updating, and this function}
