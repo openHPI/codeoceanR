@@ -44,6 +44,11 @@ tryenv$msg <- c(tryenv$msg, stack)
 # now try the expression:
 out <- try(withCallingHandlers(expr, error=efun), silent=TRUE)
 # add the trace stack character string to the output:
-if(inherits(out, "try-error")) out[1] <- paste(tryenv$msg, collapse="\n\n")
+if(inherits(out, "try-error"))
+  {
+  # efun can fail itself (e.g. on stack overflow) and then leaves tryenv$msg empty
+  if(is.null(tryenv$msg)) tryenv$msg <- paste0("Error: ", conditionMessage(attr(out, "condition")))
+  out[1] <- paste(tryenv$msg, collapse="\n\n")
+  }
 return(invisible(out))
 }
