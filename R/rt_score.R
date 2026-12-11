@@ -20,7 +20,7 @@
 #'
 rt_score <- function(dir=NULL, fullout=FALSE)
 {
-# Avoid recursive posting, so we can have rt_score() in the exercise script:
+# Avoid recursion in case rt_score() is in the exercise script (<2026 way of scoring):
 if(Sys.getenv("CODEOCEAN")=="true") return("Not running rt_score in browser-CodeOcean.")
 de <- rt_default_language=="de"
 # check if Rstudio is running (not the case in VScode or terminal)
@@ -29,7 +29,7 @@ if(inherits(is_rs,"try-error")) is_rs <- FALSE
 # Get dir of current document:
 if(is.null(dir) && is_rs){
 rstudioapi::documentSaveAll()
-# documentPath() itself errors for untitled documents (Encoding<- on NULL)
+# documentPath() in try for Rstudio < 2026-12 https://github.com/rstudio/rstudioapi/issues/336
 docpath <- tryCatch(rstudioapi::documentPath(), error=function(e) NULL)
 if(is.null(docpath) || length(docpath)!=1 || is.na(docpath) || !nzchar(docpath))
   stop(if(de) paste0("rt_score() kann nicht ausgef\u00fchrt werden, da das aktive Skript noch nicht gespeichert ist.\n",
