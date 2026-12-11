@@ -4,7 +4,7 @@
 \alias{rt_unlink}
 \title{delete files, retrying if they are temporarily locked}
 \usage{
-rt_unlink(x, tries = 10, wait = 0.3)
+rt_unlink(x, tries = 10, wait = 0.3, recursive = FALSE)
 }
 \arguments{
 \item{x}{Character vector of file paths. Missing files are ignored.
@@ -15,6 +15,8 @@ environment variable \code{CODEOCEAN} is "true" (see \link{rt_plot1}).
 DEFAULT: 10}
 
 \item{wait}{Seconds to wait between attempts. DEFAULT: 0.3}
+
+\item{recursive}{Passed to \code{\link[=unlink]{unlink()}}, needed to delete directories. DEFAULT: FALSE}
 }
 \value{
 \code{TRUE} invisibly if all files are gone, otherwise \code{FALSE} with a warning.

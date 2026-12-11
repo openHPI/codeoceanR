@@ -20,8 +20,9 @@
 #'              environment variable `CODEOCEAN` is "true" (see [rt_plot1]).
 #'              DEFAULT: 10
 #' @param wait  Seconds to wait between attempts. DEFAULT: 0.3
+#' @param recursive Passed to [unlink()], needed to delete directories. DEFAULT: FALSE
 #'
-rt_unlink <- function(x, tries=10, wait=0.3)
+rt_unlink <- function(x, tries=10, wait=0.3, recursive=FALSE)
 {
 x <- x[file.exists(x)]
 # On CodeOcean, try only once to keep scoring fast:
@@ -29,7 +30,7 @@ if(Sys.getenv("CODEOCEAN")=="true") tries <- 1
 for(i in seq_len(tries))
   {
   if(length(x)==0) return(invisible(TRUE))
-  unlink(x)
+  unlink(x, recursive=recursive)
   x <- x[file.exists(x)]
   if(length(x)>0 && i<tries) Sys.sleep(wait)
   }
