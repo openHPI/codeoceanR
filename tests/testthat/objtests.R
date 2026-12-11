@@ -146,3 +146,23 @@ ck(F,"'nl.*a' should have length 4, not 3.",                              rt_tes
 vv <- c(1,2,3)
 ck(F,"'vv[3]' should be '4', not '3'.",                                   rt_has_value(vv, c(1,2,4)))
 
+# list with POSIXlt element: must not recurse infinitely ----
+tl <- list(name="a", time=round(Sys.time()))
+ck(T,"",                                                                  rt_test_object(tl, tl))
+vl <- list(r=numeric_version("1.2.3"), p=person("A","B"))
+ck(T,"",                                                                  rt_test_object(vl, vl))
+testthat::test_that("POSIXlt list elements and empty rt_try messages", {
+  testthat::expect_true(rt_test_object(tl, tl))
+  # rt_try must never return an empty message
+  # condition whose conditionMessage() fails once, so the handler efun inside rt_try breaks
+  cnt <- new.env(); cnt$n <- 0
+  registerS3method("conditionMessage", "flakyerr", function(c) {
+    cnt$n <- cnt$n + 1
+    if(cnt$n == 1) stop("handler failure") else "flaky message"
+    })
+  cond <- structure(class=c("flakyerr","error","condition"), list(message="x", call=NULL))
+  tr <- codeoceanR:::rt_try(stop(cond))
+  testthat::expect_true(inherits(tr, "try-error"))
+  testthat::expect_match(tr[1], "flaky message")
+})
+

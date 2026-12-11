@@ -150,7 +150,10 @@ if(names && !oneD && !is.array(value)) # not for matrix/array, not if names were
 if(hasval)
   if(oneD) # 1D
   {
-  if(is.list(value) && is.list(object)) # check each element fully (e.g. data.frames in lists)
+  # for plain lists check element by element, but avoid infinite recursion:
+  # POSIXlt or numeric_version[[i]] return the same class
+  recurse <- function(x) is.list(x) && is.null(oldClass(x))
+  if(recurse(value) && recurse(object))
     {
     vn <- names(value)
     for(i in seq_along(value))
