@@ -9,7 +9,7 @@
 #' @importFrom rjson toJSON
 #' @importFrom utils browseURL str install.packages
 #' @importFrom berryFunctions checkFile normalizePathCP
-#' @importFrom rstudioapi isAvailable documentSave documentPath
+#' @importFrom rstudioapi isAvailable documentSaveAll documentPath
 #' @export
 #'
 #' @param dir Path to exercise folder with ".co" and the R/py scripts.
@@ -28,7 +28,7 @@ is_rs <- try(rstudioapi::isAvailable(), silent=TRUE)
 if(inherits(is_rs,"try-error")) is_rs <- FALSE
 # Get dir of current document:
 if(is.null(dir) && is_rs){
-rstudioapi::documentSave()
+rstudioapi::documentSaveAll()
 # documentPath() itself errors for untitled documents (Encoding<- on NULL)
 docpath <- tryCatch(rstudioapi::documentPath(), error=function(e) NULL)
 if(is.null(docpath) || length(docpath)!=1 || is.na(docpath) || !nzchar(docpath))
@@ -53,10 +53,8 @@ if(!file.exists(cofile) && length(dir(dir, pattern="tests\\.R$"))>0 )
   return(rt_local_score(tfile))
   }
 script_name <- if(is.null(script)) NULL else basename(script)
-# Error early (before the unsaved-files check) if not an exercise folder:
+# Error early if not an exercise folder:
 rt_read_cofile(cofile, script=script_name, checkonly=TRUE)
-# Warn if files are changed but not saved:
-if(is_rs) rt_check_for_unsaved_files(dirname(dir), warnonly=TRUE)
 
 # get CO token + url + file IDs/names:
 co <- rt_read_cofile(cofile, script=script_name)

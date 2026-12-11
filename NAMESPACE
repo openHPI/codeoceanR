@@ -49,10 +49,9 @@ importFrom(httr,
 importFrom(rjson,toJSON)
 importFrom(rstudioapi,
   documentPath,
-  documentSave,
+  documentSaveAll,
   filesPaneNavigate,
   isAvailable,
-  readRStudioPreference,
   selectDirectory
 )
 importFrom(stats,rnorm)
